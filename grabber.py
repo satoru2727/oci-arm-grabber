@@ -296,10 +296,11 @@ def main():
                 write_status(attempts=attempt, success=True, instance_id=instance.id,
                              availability_domain=ad, last_result="LAUNCHED")
 
-                composite = oci.core.ComputeClientCompositeOperations(compute)
-                instance = composite.get_instance_and_wait_for_state(
-                    instance.id, wait_for_states=["RUNNING"]
-                ).data
+                for _ in range(120):
+                    instance = compute.get_instance(instance.id).data
+                    if instance.lifecycle_state == "RUNNING":
+                        break
+                    time.sleep(5)
 
                 vnics = compute.list_vnic_attachments(
                     compartment_id=compartment_id, instance_id=instance.id

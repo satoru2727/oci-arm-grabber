@@ -324,8 +324,12 @@ def main():
                     logger.info(f"attempt {attempt} AD={ad}: out of host capacity")
                     continue
                 if is_rate_limited(e):
-                    logger.warning(f"attempt {attempt}: rate limited (429), backing off 120s")
                     write_status(attempts=attempt, last_result="RATE_LIMITED")
+                    if args.once:
+                        logger.warning(f"attempt {attempt}: rate limited (429), exiting (--once)")
+                        print()
+                        return 2
+                    logger.warning(f"attempt {attempt}: rate limited (429), backing off 120s")
                     print()
                     time.sleep(120)
                     continue

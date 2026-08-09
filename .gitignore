@@ -1,0 +1,5 @@
+.venv/
+status.json
+grabber.log*
+grabber.pid
+loop.out
